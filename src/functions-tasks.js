@@ -112,8 +112,13 @@ function getPolynom(...coefficients) {
  *   ...
  *   memoizer() => the same random number  (next run, returns the previous cached result)
  */
-function memoize(/* func */) {
-  throw new Error('Not implemented');
+function memoize(func) {
+  let data;
+
+  return function memoizer() {
+    data = data || func();
+    return data;
+  };
 }
 
 /**
@@ -131,8 +136,19 @@ function memoize(/* func */) {
  * }, 2);
  * retryer() => 2
  */
-function retry(/* func, attempts */) {
-  throw new Error('Not implemented');
+function retry(func, count) {
+  let calls = 0;
+  return () => {
+    while (count > calls) {
+      try {
+        return func();
+      } catch (error) {
+        if (count === calls) return calls;
+      }
+      calls += 1;
+    }
+    return calls;
+  };
 }
 
 /**
@@ -158,8 +174,15 @@ function retry(/* func, attempts */) {
  * cos(3.141592653589793) ends
  *
  */
-function logger(/* func, logFunc */) {
-  throw new Error('Not implemented');
+function logger(fun, logFun) {
+  const log = (args) => `${fun.name}(${args.map(JSON.stringify)})`;
+  return (...args) => {
+    const logs = log(args);
+    logFun(`${logs} starts`);
+    const res = fun(...args);
+    logFun(`${logs} ends`);
+    return res;
+  };
 }
 
 /**
@@ -176,8 +199,10 @@ function logger(/* func, logFunc */) {
  *   partialUsingArguments(fn, 'a','b','c')('d') => 'abcd'
  *   partialUsingArguments(fn, 'a','b','c','d')() => 'abcd'
  */
-function partialUsingArguments(/* fn, ...args */) {
-  throw new Error('Not implemented');
+function partialUsingArguments(fn, ...args) {
+  return (...args2) => {
+    return fn(...args, ...args2);
+  };
 }
 
 /**
